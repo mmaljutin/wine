@@ -28,7 +28,7 @@ const cards=W.map((w,i)=>{
   const r=el("div","rate"),s=el("select"),n=el("textarea"),b=el("button","save","Сохранить"),st=el("div","status");
   s.id="s"+i;n.id="n"+i;s.setAttribute("aria-label","Моя оценка: "+name);n.setAttribute("aria-label","Заметка: "+name);
   s.append(new Option("Оценка",""));
-  for(let v=50;v>=10;v--)s.append(new Option((v/10).toFixed(1),(v/10).toFixed(1)));
+  for(const [v,t] of [[5,"брать и пить всегда"],[4,"пойдёт"],[3,"скорее нет"],[2,"точно нет"],[1,"вылил в раковину"]])s.append(new Option(v+" · "+t,v.toFixed(1)));
   n.placeholder="Сладко или сухо, что мешало";n.maxLength=500;
   s.value=draft[id]?.score||"";n.value=draft[id]?.note||"";
   s.oninput=n.oninput=()=>{draft[id]={score:s.value,note:n.value};st.textContent="Не сохранено"};
