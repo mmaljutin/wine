@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Вино">
+<title>Вино</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<form id="login" hidden>
+<h1>Вход</h1>
+<input id="email" type="email" autocomplete="username" placeholder="Почта" aria-label="Почта" required>
+<input id="password" type="password" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль" required>
+<button class="save">Войти</button>
+<p id="loginStatus" role="status"></p>
+</form>
+<main hidden>
+<h1>Что попробовать в VinoDeli</h1>
+<p class="sub">Цены из интернет-магазина vinodeli.ee на 27.12.2026.</p>
+<nav class="kinds" aria-label="Раздел">
+<button data-k="still" aria-pressed="true">Вина</button>
+<button data-k="bubbles" aria-pressed="false">Игристое и шампанское</button>
+</nav>
+<nav class="filters" aria-label="Фильтр">
+<button data-f="all" aria-pressed="true">Все</button>
+<button data-f="1" aria-pressed="false">До 10 €</button>
+<button data-f="2" aria-pressed="false">10–20 €</button>
+<button data-f="3" aria-pressed="false">20–30 €</button>
+<button data-f="4" aria-pressed="false">30–40 €</button>
+<button data-f="rated" aria-pressed="false">Оценённые</button>
+</nav>
+<label class="only"><input type="checkbox" id="fresh"> Только то, что ещё не пробовал</label>
+<div id="banner" role="status"></div>
+<dialog id="ask" aria-labelledby="askText"><p id="askText"></p><div class="askrow"><button type="button" id="askNo" autofocus>Отмена</button><button type="button" id="askYes">Удалить</button></div></dialog>
+<dialog id="zoom" aria-label="Фото бутылки"><img id="zoomImg" alt=""></dialog>
+<div id="tips" hidden></div>
+<div id="list"></div>
+<p><button type="button" id="logout">Выйти</button></p>
+</main>
+<script src="config.js"></script>
+<script src="ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
