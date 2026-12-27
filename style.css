@@ -43,6 +43,7 @@ summary{cursor:pointer;color:var(--wine);font-weight:600;padding:8px 0}
 #zoom{border:0;border-radius:12px;padding:12px;background:#fff;cursor:zoom-out}
 #zoom::backdrop{background:rgba(0,0,0,.75)}
 #zoom img{display:block;height:min(70vh,440px);width:min(75vw,240px);object-fit:cover}
+.food{white-space:pre-line}
 .buy a{display:inline-block;margin-right:10px}
 .links{display:flex;gap:16px;margin:8px 0}
 a{color:var(--wine);font-weight:600;padding:6px 0}

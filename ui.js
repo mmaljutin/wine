@@ -21,7 +21,7 @@ const cards=W.map((w,i)=>{
   const [story,food,buy=[]]=X[id],food_p=el("p"),det=el("details");
   food_p.append(el("strong",null,"Закуски: "),food);
   det.append(el("summary",null,"История и факты"),el("p",null,story));
-  a.append(food_p);
+  food_p.className="food";a.append(food_p);
   if(buy.length){const p=el("p","buy");p.append(el("strong",null,"Купить в Barbora: "));
     for(const [t,q] of buy){const l=el("a",null,t);l.href="https://barbora.ee/search?q="+encodeURIComponent(q);l.target="_blank";l.rel="noopener";p.append(l," ")}
     a.append(p)}
