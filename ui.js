@@ -18,10 +18,14 @@ const cards=W.map((w,i)=>{
   if(POP[id])a.append(el("div","pop","Часто берут: "+POP[id]+"-е место по популярности в магазине"));
   if(out)a.append(el("div","warn","Нет в наличии в интернет-магазине"));
   for(const [k,v] of [["За: ",pro],["Против: ",con]]){const p=el("p");p.append(el("strong",null,k),v);a.append(p)}
-  const [story,food]=X[id],food_p=el("p"),det=el("details");
+  const [story,food,buy=[]]=X[id],food_p=el("p"),det=el("details");
   food_p.append(el("strong",null,"Закуски: "),food);
   det.append(el("summary",null,"История и факты"),el("p",null,story));
-  a.append(food_p,det);
+  a.append(food_p);
+  if(buy.length){const p=el("p","buy");p.append(el("strong",null,"Купить в Barbora: "));
+    for(const [t,q] of buy){const l=el("a",null,t);l.href="https://barbora.ee/search?q="+encodeURIComponent(q);l.target="_blank";l.rel="noopener";p.append(l," ")}
+    a.append(p)}
+  a.append(det);
   const links=el("div","links");
   for(const [t,h] of [["В магазине","https://vinodeli.ee/product/"+id+"/"],["На Vivino","https://www.vivino.com/search/wines?q="+encodeURIComponent(name.replace(/ (19|20)\d\d$/,""))]]){
     const l=el("a",null,t);l.href=h;l.target="_blank";l.rel="noopener";links.append(l)}
