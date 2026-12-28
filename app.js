@@ -67,17 +67,33 @@
     collection: () => ({ onSnapshot: (ok, err) => { listener = ok; failed = err; pullRatings(); } })
   };
 
+  const load = async () => {
+    const [wines, settings] = await Promise.all([api("wines?select=data"), api("settings?select=key,value")]);
+    if (!wines.length) throw new Error("empty");
+    return { wines: wines.map(w => w.data).sort((a, b) => a.ord - b.ord), tips: settings.find(s => s.key === "tips")?.value || "" };
+  };
+  // после возврата из фона: если список вин изменился, перечитать страницу (не теряя несохранённое)
+  let checked = Date.now();
+  async function refresh(shown) {
+    if (Date.now() - checked < 30000) return;
+    checked = Date.now();
+    try {
+      const fresh = JSON.stringify(await load());
+      const unsaved = [...document.querySelectorAll(".status")].some(s => s.textContent === "Не сохранено");
+      if (fresh !== shown && !unsaved) { write("wines", JSON.parse(fresh)); location.reload(); }
+    } catch { /* без связи остаёмся на том, что есть */ }
+  }
+
   async function open() {
     let data = null;
     try {
-      const [wines, settings] = await Promise.all([api("wines?select=data"), api("settings?select=key,value")]);
-      if (!wines.length) throw new Error("empty");
-      data = { wines: wines.map(w => w.data).sort((a, b) => a.ord - b.ord), tips: settings.find(s => s.key === "tips")?.value || "" };
+      data = await load();
       write("wines", data);
     } catch (e) {
       data = read("wines");
       if (!data) { login.hidden = false; $("loginStatus").textContent = "Не удалось загрузить список. Проверьте связь и откройте снова."; return; }
     }
+    const shown = JSON.stringify(data);
     const W = [], X = {}, POP = {}, IMG = {}, BEFORE = {};
     for (const { w, x, pop, img, before } of data.wines) {
       const id = w[0];
@@ -89,7 +105,7 @@
     $("tips").innerHTML = data.tips; // пишется только из SQL, приложению запись закрыта
     login.hidden = true; main.hidden = false;
     start(W, X, POP, IMG, BEFORE, db);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && listener) pullRatings(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (listener) pullRatings(); refresh(shown); });
   }
 
   $("logout").onclick = () => { if (confirm("Выйти? Для входа снова понадобится пароль.")) signOut(); };
