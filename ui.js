@@ -9,11 +9,18 @@ let db=null,filter="all",kind="still";
 const list=document.getElementById("list");
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const cards=W.map((w,i)=>{
-  const [id,name,price,g,meta,sugar,viv,pro,con,out]=w;
+  const [id,name,price,g,meta,sugar,viv,pro,con,out,hist]=w;
   const a=el("article"),top=el("div","top");
-  top.append(el("h3",null,name),el("div","price",price.toFixed(2)+" €"));
+  top.append(el("h3",null,name),el("div","price",price?price.toFixed(2)+" €":""));
   if(IMG[id]){const z=el("button","thumb");z.type="button";z.setAttribute("aria-label","Увеличить фото: "+name);const pic=el("img","bottle");pic.src=IMG[id];pic.alt="";z.append(pic);z.onclick=()=>{zoomImg.src=IMG[id];zoomImg.alt="Бутылка: "+name;zoom.showModal()};a.append(z)}
   a.append(top,el("div","meta",meta+(sugar?" · сахар "+sugar+" г/л":"")+(viv?" · Vivino "+viv:"")));
+  if(hist){
+    const lvl=hist.p>=70?"hi":hist.p>=45?"mid":"lo",m=el("div","match "+lvl),bar=el("div","bar"),fill=el("i");
+    fill.style.width=hist.p+"%";bar.append(fill);bar.setAttribute("aria-hidden","true");
+    m.append(el("b",null,hist.p+"% "),el("strong",null,lvl==="hi"?"Скорее понравится":lvl==="mid"?"Можно рискнуть":"Есть риск, что не понравится"),bar);
+    if(hist.new)m.append(el("div",null,"Новое для вас направление"));
+    m.append(el("div",null,hist.t),el("small",null,"Шанс прикинут по вашим оценкам, это не точный расчёт. Проверено "+hist.d.split("-").reverse().join(".")));
+    a.append(m)}
   if(BEFORE[id]){a.classList.add("done");a.append(el("div","tried",BEFORE[id]))}
   if(POP[id])a.append(el("div","pop","Часто берут: "+POP[id]+"-е место по популярности в магазине"));
   if(out)a.append(el("div","warn","Нет в наличии в интернет-магазине"));
@@ -27,7 +34,7 @@ const cards=W.map((w,i)=>{
     a.append(p)}
   a.append(det);
   const links=el("div","links");
-  for(const [t,h] of [["В магазине","https://vinodeli.ee/product/"+id+"/"],["На Vivino","https://www.vivino.com/search/wines?q="+encodeURIComponent(name.replace(/ (19|20)\d\d$/,""))]]){
+  for(const [t,h] of [...(hist?.noshop?[]:[["В магазине","https://vinodeli.ee/product/"+id+"/"]]),["На Vivino","https://www.vivino.com/search/wines?q="+encodeURIComponent(name.replace(/ (19|20)\d\d$/,""))]]){
     const l=el("a",null,t);l.href=h;l.target="_blank";l.rel="noopener";links.append(l)}
   const r=el("div","rate"),s=el("select"),n=el("textarea"),b=el("button","save","Сохранить"),st=el("div","status");
   s.id="s"+i;n.id="n"+i;s.setAttribute("aria-label","Моя оценка: "+name);n.setAttribute("aria-label","Заметка: "+name);
@@ -58,7 +65,7 @@ const cards=W.map((w,i)=>{
   };
   r.append(s,n,b,st,x);a.append(links,r);list.dataset.n=W.length;
   const type=meta.includes("ампанское")?"champ":meta.startsWith("Игристое")?(name.includes("Crémant")?"cremant":"other"):"still";
-  return {id,g,price,type,a,s,n,b,st,x};
+  return {id,g,price,type,hist,a,s,n,b,st,x};
 });
 const ask=document.getElementById("ask"),askYes=document.getElementById("askYes");
 document.getElementById("askNo").onclick=()=>ask.close();
@@ -70,9 +77,16 @@ function draw(){
   list.textContent="";
   const bubbles=kind==="bubbles";
   document.getElementById("tips").hidden=!bubbles;
+  const history=kind==="hist";
+  document.querySelector(".filters").hidden=document.querySelector(".only").hidden=history;
+  if(history){
+    const c=cards.filter(c=>c.hist).sort((x,y)=>y.hist.d.localeCompare(x.hist.d));
+    list.append(...(c.length?[el("h2",null,"Проверенные по фото"),...c.map(c=>c.a)]:[el("p","sub","Пока пусто. Пришлите Claude фото бутылки.")]));
+    return;
+  }
   const groups=bubbles?[["champ","Шампанское"],["cremant","Креман"],["other","Кава и другое игристое"]]:[[1,"До 10 €"],[2,"10–20 €"],[3,"20–30 €"],[4,"30–40 €"]];
   for(const [g,t] of groups){
-    const c=cards.filter(c=>(bubbles?c.type===g:c.type==="still"&&c.g===g)&&(filter==="all"||filter===String(c.g)||(filter==="rated"&&saved[c.id]))&&!(fresh.checked&&filter!=="rated"&&(saved[c.id]||BEFORE[c.id]))).sort((x,y)=>x.price-y.price);
+    const c=cards.filter(c=>!c.hist?.only&&(bubbles?c.type===g:c.type==="still"&&c.g===g)&&(filter==="all"||filter===String(c.g)||(filter==="rated"&&saved[c.id]))&&!(fresh.checked&&filter!=="rated"&&(saved[c.id]||BEFORE[c.id]))).sort((x,y)=>x.price-y.price);
     if(c.length)list.append(el("h2",null,t),...c.map(c=>c.a));
   }
   if(!list.children.length)list.append(el("p","sub",filter==="rated"?"Пока нет оценок. Выберите оценку и нажмите «Сохранить».":"В этой цене здесь ничего нет."));

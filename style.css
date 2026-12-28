@@ -44,6 +44,12 @@ summary{cursor:pointer;color:var(--wine);font-weight:600;padding:8px 0}
 #zoom::backdrop{background:rgba(0,0,0,.75)}
 #zoom img{display:block;height:min(70vh,440px);width:min(75vw,240px);object-fit:cover}
 .food{white-space:pre-line}
+.match{clear:both;border:2px solid var(--c);border-radius:12px;padding:10px 12px;margin:10px 0}
+.match.hi{--c:#2e8b57}.match.mid{--c:#c98a00}.match.lo{--c:#c0392b}
+.match b{font:700 24px var(--head)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--c)}
+.match small{color:var(--mute);display:block}
 .buy a{display:inline-block;margin-right:10px}
 .links{display:flex;gap:16px;margin:8px 0}
 a{color:var(--wine);font-weight:600;padding:6px 0}
