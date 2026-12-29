@@ -94,18 +94,19 @@
       if (!data) { login.hidden = false; $("loginStatus").textContent = "Не удалось загрузить список. Проверьте связь и откройте снова."; return; }
     }
     const shown = JSON.stringify(data);
-    const W = [], X = {}, POP = {}, IMG = {}, BEFORE = {}, SAY = {};
-    for (const { w, x, pop, img, before, say } of data.wines) {
+    const W = [], X = {}, POP = {}, IMG = {}, BEFORE = {}, SAY = {}, LAND = {};
+    for (const { w, x, pop, img, before, say, land } of data.wines) {
       const id = w[0];
       W.push(w); X[id] = x;
       if (pop) POP[id] = pop;
       if (img) IMG[id] = img;
       if (before) BEFORE[id] = before;
       if (say) SAY[id] = say;
+      if (land) LAND[id] = land;
     }
     $("tips").innerHTML = data.tips; // пишется только из SQL, приложению запись закрыта
     login.hidden = true; main.hidden = false;
-    start(W, X, POP, IMG, BEFORE, SAY, db);
+    start(W, X, POP, IMG, BEFORE, SAY, LAND, db);
     document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (listener) pullRatings(); refresh(shown); });
   }
 

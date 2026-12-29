@@ -1,4 +1,4 @@
-function start(W,X,POP,IMG,BEFORE,SAY,DB){
+function start(W,X,POP,IMG,BEFORE,SAY,LAND,DB){
 // [slug, название, цена, группа, описание, сахар г/л, Vivino, за, против, нет в наличии]
 const zoom=document.getElementById("zoom"),zoomImg=document.getElementById("zoomImg");
 zoom.onclick=()=>zoom.close();
@@ -11,7 +11,9 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const cards=W.map((w,i)=>{
   const [id,name,price,g,meta,sugar,viv,pro,con,out,hist]=w;
   const a=el("article"),top=el("div","top");
-  top.append(el("h3",null,name),el("div","price",price?price.toFixed(2)+" €":""));
+  const h=el("h3",null,name),code=LAND[id];
+  if(code){const f=el("span","flag",String.fromCodePoint(...[...code].map(c=>c.charCodeAt()+127397))),land=new Intl.DisplayNames("ru",{type:"region"}).of(code);f.setAttribute("role","img");f.setAttribute("aria-label",land);f.title=land;h.prepend(f," ")}
+  top.append(h,el("div","price",price?price.toFixed(2)+" €":""));
   if(IMG[id]){const z=el("button","thumb");z.type="button";z.setAttribute("aria-label","Увеличить фото: "+name);const pic=el("img","bottle");pic.src=IMG[id];pic.alt="";z.append(pic);z.onclick=()=>{zoomImg.src=IMG[id];zoomImg.alt="Бутылка: "+name;zoom.showModal()};a.append(z)}
   const [ru,note]=SAY[id]||[];
   a.append(top);
