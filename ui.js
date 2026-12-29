@@ -1,4 +1,4 @@
-function start(W,X,POP,IMG,BEFORE,DB){
+function start(W,X,POP,IMG,BEFORE,SAY,DB){
 // [slug, название, цена, группа, описание, сахар г/л, Vivino, за, против, нет в наличии]
 const zoom=document.getElementById("zoom"),zoomImg=document.getElementById("zoomImg");
 zoom.onclick=()=>zoom.close();
@@ -13,7 +13,11 @@ const cards=W.map((w,i)=>{
   const a=el("article"),top=el("div","top");
   top.append(el("h3",null,name),el("div","price",price?price.toFixed(2)+" €":""));
   if(IMG[id]){const z=el("button","thumb");z.type="button";z.setAttribute("aria-label","Увеличить фото: "+name);const pic=el("img","bottle");pic.src=IMG[id];pic.alt="";z.append(pic);z.onclick=()=>{zoomImg.src=IMG[id];zoomImg.alt="Бутылка: "+name;zoom.showModal()};a.append(z)}
-  a.append(top,el("div","meta",meta+(sugar?" · сахар "+sugar+" г/л":"")+(viv?" · Vivino "+viv:"")));
+  const [ru,note]=SAY[id]||[];
+  a.append(top);
+  if(ru)a.append(el("div","say","["+ru+"]"));
+  if(note)a.append(el("div","meta",note));
+  a.append(el("div","meta",meta+(sugar?" · сахар "+sugar+" г/л":"")+(viv?" · Vivino "+viv:"")));
   if(hist){
     const lvl=hist.p>=70?"hi":hist.p>=45?"mid":"lo",m=el("div","match "+lvl),bar=el("div","bar"),fill=el("i");
     fill.style.width=hist.p+"%";bar.append(fill);bar.setAttribute("aria-hidden","true");
