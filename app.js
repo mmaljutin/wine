@@ -33,7 +33,8 @@
       ...options, headers: { apikey: key, Authorization: "Bearer " + access, "Content-Type": "application/json", ...options.headers }
     });
     if (!r.ok) throw new Error("api " + r.status);
-    return r.status === 204 || r.status === 201 ? null : r.json();
+    const text = await r.text(); // при повторном сохранении база отвечает 200 с пустым телом
+    return text ? JSON.parse(text) : null;
   }
   function signOut() {
     for (const k of ["session", "wines", "ratings"]) localStorage.removeItem(k);
